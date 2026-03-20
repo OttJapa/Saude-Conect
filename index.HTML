@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saúde Connect - Dashboard Médico</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .sidebar-transition { transition: width 0.3s ease; }
+        .fade-in { animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f1f1; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-800 overflow-hidden">
+
+    <div id="app" class="flex h-screen w-full">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="w-64 bg-[#065F46] text-white sidebar-transition flex flex-col z-30 shadow-2xl overflow-hidden relative">
+            <div class="p-6 flex items-center gap-3 min-w-[250px]">
+                <div class="w-4 h-4 rounded-full bg-white flex-shrink-0 animate-pulse"></div>
+                <span class="sidebar-text font-bold text-xl tracking-tight whitespace-nowrap">SaúdeConnect</span>
+            </div>
+
+            <nav class="flex-1 px-4 py-8 space-y-2">
+                <button onclick="switchTab('Dashboard')" class="nav-item w-full flex items-center gap-4 p-3 rounded-lg transition-all bg-white/20 text-white font-semibold" data-tab="Dashboard">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5 flex-shrink-0"></i>
+                    <span class="sidebar-text whitespace-nowrap">Dashboard</span>
+                </button>
+                <button onclick="switchTab('Agendar')" class="nav-item w-full flex items-center gap-4 p-3 rounded-lg transition-all text-white/70 hover:bg-white/10 hover:text-white" data-tab="Agendar">
+                    <i data-lucide="calendar-plus" class="w-5 h-5 flex-shrink-0"></i>
+                    <span class="sidebar-text whitespace-nowrap">Agendar</span>
+                </button>
+                <button onclick="switchTab('Restrito')" class="nav-item w-full flex items-center gap-4 p-3 rounded-lg transition-all text-white/70 hover:bg-white/10 hover:text-white" data-tab="Restrito">
+                    <i data-lucide="lock" class="w-5 h-5 flex-shrink-0"></i>
+                    <span class="sidebar-text whitespace-nowrap">Área Restrita</span>
+                </button>
+            </nav>
+
+            <div class="p-4 border-t border-white/10">
+                <button onclick="toggleSidebar()" class="w-full flex items-center gap-4 p-3 rounded-lg text-white/50 hover:text-white hover:bg-white/10 transition-colors">
+                    <i data-lucide="menu" class="w-5 h-5 flex-shrink-0"></i>
+                    <span class="sidebar-text text-sm whitespace-nowrap">Recolher Menu</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 flex flex-col overflow-hidden">
+            <!-- Navbar -->
+            <header class="h-16 bg-white border-b border-slate-100 flex items-center justify-between px-4 sm:px-8 z-20 flex-shrink-0">
+                <div class="relative w-64 md:w-96 max-w-[50%]">
+                    <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4"></i>
+                    <input type="text" placeholder="Buscar paciente ou prontuário..." class="w-full pl-10 pr-4 py-2 bg-slate-50 border-none rounded-full text-sm focus:ring-2 focus:ring-emerald-500 outline-none transition-all">
+                </div>
+
+                <div class="flex items-center gap-2 sm:gap-6">
+                    <button class="relative text-slate-500 hover:text-emerald-600 transition-colors p-2">
+                        <i data-lucide="bell" class="w-5 h-5"></i>
+                        <span class="absolute top-2 right-2 w-2 h-2 bg-rose-500 rounded-full border-2 border-white"></span>
+                    </button>
+                    <div class="hidden sm:block h-8 w-[1px] bg-slate-200"></div>
+                    <div class="flex items-center gap-3 cursor-pointer hover:bg-slate-50 p-1 pr-3 rounded-full transition-all">
+                        <div class="w-9 h-9 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700 font-bold text-xs border border-emerald-200 flex-shrink-0">
+                            DS
+                        </div>
+                        <div class="hidden md:block">
+                            <p class="text-xs font-bold text-slate-700">Dr. Silva</p>
+                            <p class="text-[10px] text-slate-400">Cardiologista</p>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dynamic Views Container -->
+            <div id="content-area" class="flex-1 overflow-y-auto p-4 sm:p-8 custom-scrollbar">
+                
+                <!-- VIEW: DASHBOARD -->
+                <div id="view-Dashboard" class="tab-view space-y-6 fade-in">
+                    <header class="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-4">
+                        <div>
+                            <h1 class="text-2xl font-bold text-slate-800">Bem-vindo, Dr. Silva</h1>
+                            <p class="text-slate-500">Aqui está o resumo do seu dia hoje.</p>
+                        </div>
+                        <div class="flex bg-emerald-50 text-emerald-700 px-4 py-2 rounded-lg border border-emerald-100 items-center gap-2 self-start">
+                            <i data-lucide="clock" class="w-4 h-4"></i>
+                            <span class="font-medium text-sm" id="current-date">19 de Março, 2026</span>
+                        </div>
+                    </header>
+
+                    <!-- Stats Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="bg-white p-5 rounded-xl border border-slate-100 shadow-sm flex items-center gap-4 hover:shadow-md transition-shadow">
+                            <div class="bg-blue-50 text-blue-600 p-3 rounded-lg"><i data-lucide="calendar-days"></i></div>
+                            <div><p class="text-xs text-slate-500 font-medium">Consultas Hoje</p><p class="text-2xl font-bold">12</p></div>
+                        </div>
+                        <div class="bg-white p-5 rounded-xl border border-slate-100 shadow-sm flex items-center gap-4 hover:shadow-md transition-shadow">
+                            <div class="bg-emerald-50 text-emerald-600 p-3 rounded-lg"><i data-lucide="check-circle"></i></div>
+                            <div><p class="text-xs text-slate-500 font-medium">Atendidos</p><p class="text-2xl font-bold">08</p></div>
+                        </div>
+                        <div class="bg-white p-5 rounded-xl border border-slate-100 shadow-sm flex items-center gap-4 hover:shadow-md transition-shadow">
+                            <div class="bg-purple-50 text-purple-600 p-3 rounded-lg"><i data-lucide="users"></i></div>
+                            <div><p class="text-xs text-slate-500 font-medium">Novos Pacientes</p><p class="text-2xl font-bold">04</p></div>
+                        </div>
+                        <div class="bg-white p-5 rounded-xl border border-slate-100 shadow-sm flex items-center gap-4 hover:shadow-md transition-shadow">
+                            <div class="bg-rose-50 text-rose-600 p-3 rounded-lg"><i data-lucide="activity"></i></div>
+                            <div><p class="text-xs text-slate-500 font-medium">Urgências</p><p class="text-2xl font-bold">01</p></div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Appointments Table -->
+                        <div class="lg:col-span-2 bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden">
+                            <div class="p-4 border-b border-slate-50 flex justify-between items-center bg-slate-50/50">
+                                <h3 class="font-bold text-slate-800">Próximas Consultas</h3>
+                                <button class="text-emerald-600 text-xs font-bold hover:underline">VER TODAS</button>
+                            </div>
+                            <div class="divide-y divide-slate-50">
+                                <div class="p-4 flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer group">
+                                    <div class="flex items-center gap-4">
+                                        <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-1 rounded">14:30</span>
+                                        <div>
+                                            <p class="font-semibold text-slate-800 group-hover:text-emerald-700">Ana Oliveira</p>
+                                            <p class="text-xs text-slate-500">Check-up Geral</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-3">
+                                        <span class="text-[10px] uppercase font-bold px-2 py-1 rounded-full bg-green-100 text-green-700">Confirmado</span>
+                                        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300"></i>
+                                    </div>
+                                </div>
+                                <div class="p-4 flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer group">
+                                    <div class="flex items-center gap-4">
+                                        <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-1 rounded">15:15</span>
+                                        <div>
+                                            <p class="font-semibold text-slate-800 group-hover:text-emerald-700">Carlos Santos</p>
+                                            <p class="text-xs text-slate-500">Retorno</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-3">
+                                        <span class="text-[10px] uppercase font-bold px-2 py-1 rounded-full bg-amber-100 text-amber-700">Aguardando</span>
+                                        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300"></i>
+                                    </div>
+                                </div>
+                                <div class="p-4 flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer group">
+                                    <div class="flex items-center gap-4">
+                                        <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-1 rounded">16:00</span>
+                                        <div>
+                                            <p class="font-semibold text-slate-800 group-hover:text-emerald-700">Beatriz Lima</p>
+                                            <p class="text-xs text-slate-500">Consulta Inicial</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-3">
+                                        <span class="text-[10px] uppercase font-bold px-2 py-1 rounded-full bg-green-100 text-green-700">Confirmado</span>
+                                        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Alerts Panel -->
+                        <div class="bg-white rounded-xl border border-slate-100 shadow-sm p-4 h-fit">
+                            <h3 class="font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                <i data-lucide="bell-ring" class="w-4 h-4 text-amber-500"></i> Alertas
+                            </h3>
+                            <div class="space-y-4">
+                                <div class="flex gap-3 items-start border-l-2 border-blue-500 pl-3">
+                                    <div>
+                                        <p class="text-sm font-semibold">Estoque de Luvas Baixo</p>
+                                        <p class="text-[10px] text-slate-400">Notificado há 2 horas</p>
+                                    </div>
+                                </div>
+                                <div class="flex gap-3 items-start border-l-2 border-amber-500 pl-3">
+                                    <div>
+                                        <p class="text-sm font-semibold">Manutenção Ar-Condicionado</p>
+                                        <p class="text-[10px] text-slate-400">Agendado para amanhã</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW: AGENDAR -->
+                <div id="view-Agendar" class="tab-view hidden space-y-6 fade-in">
+                    <div class="max-w-2xl mx-auto bg-white p-6 sm:p-10 rounded-3xl border border-slate-100 shadow-xl">
+                        <h2 class="text-2xl font-bold text-slate-800 mb-8 flex items-center gap-3">
+                            <div class="p-2 bg-emerald-100 rounded-lg text-emerald-700">
+                                <i data-lucide="calendar-plus"></i>
+                            </div>
+                            Novo Agendamento
+                        </h2>
+                        <form class="space-y-6" onsubmit="event.preventDefault(); showSuccess();">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="space-y-2">
+                                    <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Nome do Paciente</label>
+                                    <input type="text" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none transition-all" placeholder="Ex: João da Silva">
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-xs font-bold uppercase tracking-wider text-slate-500">CPF</label>
+                                    <input type="text" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none transition-all" placeholder="000.000.000-00">
+                                </div>
+                            </div>
+
+                            <div class="space-y-2">
+                                <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Especialidade / Tipo</label>
+                                <select class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500 transition-all">
+                                    <option>Clínica Geral</option>
+                                    <option>Cardiologia</option>
+                                    <option>Pediatria</option>
+                                    <option>Exames Laboratoriais</option>
+                                </select>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="space-y-2">
+                                    <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Data</label>
+                                    <input type="date" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500">
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Horário Disponível</label>
+                                    <input type="time" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500">
+                                </div>
+                            </div>
+
+                            <button type="submit" class="w-full bg-[#065F46] hover:bg-[#064E3B] text-white font-bold py-4 rounded-2xl transition-all shadow-lg shadow-emerald-100 hover:shadow-emerald-200 active:scale-[0.98] mt-4 flex items-center justify-center gap-2">
+                                <i data-lucide="check" class="w-5 h-5"></i> Confirmar Agendamento
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- VIEW: RESTRITO -->
+                <div id="view-Restrito" class="tab-view hidden space-y-6 fade-in">
+                    <div class="bg-slate-50 border-2 border-dashed border-slate-200 rounded-[2.5rem] p-12 text-center">
+                        <div class="bg-white w-24 h-24 rounded-3xl flex items-center justify-center mx-auto mb-8 shadow-sm rotate-3">
+                            <i data-lucide="shield-alert" class="text-slate-400 w-10 h-10"></i>
+                        </div>
+                        <h2 class="text-3xl font-bold text-slate-800 mb-3">Acesso Administrativo</h2>
+                        <p class="text-slate-500 max-w-md mx-auto mb-10 text-lg">
+                            Esta área contém informações sensíveis de RH, faturamento e configurações do hospital.
+                        </p>
+                        <div class="max-w-sm mx-auto bg-white p-8 rounded-3xl shadow-sm border border-slate-100">
+                            <div class="space-y-4 text-left mb-6">
+                                <label class="text-xs font-bold uppercase text-slate-400 ml-1">Senha de Autorização</label>
+                                <input type="password" placeholder="••••••••" class="w-full p-4 text-center text-2xl tracking-[0.5em] border border-slate-200 rounded-2xl outline-none focus:ring-2 focus:ring-emerald-500 transition-all">
+                            </div>
+                            <button class="w-full bg-slate-800 text-white py-4 rounded-2xl font-bold hover:bg-slate-900 transition-all active:scale-[0.98]">
+                                Desbloquear Acesso
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+
+        <!-- Toast de Sucesso (Feedback Visual) -->
+        <div id="toast" class="fixed bottom-8 left-1/2 -translate-x-1/2 bg-emerald-800 text-white px-8 py-4 rounded-2xl shadow-2xl z-[60] opacity-0 pointer-events-none transition-all translate-y-4 flex items-center gap-3 font-bold">
+            <i data-lucide="party-popper" class="w-6 h-6"></i>
+            Agendamento realizado com sucesso!
+        </div>
+
+        <!-- Mobile Toggle Button -->
+        <button onclick="toggleSidebar()" class="fixed bottom-6 right-6 lg:hidden bg-emerald-700 text-white p-4 rounded-full shadow-2xl z-50 active:scale-90 transition-transform">
+            <i data-lucide="menu"></i>
+        </button>
+    </div>
+
+    <script>
+        // Inicialização dos ícones
+        lucide.createIcons();
+
+        // Gerenciamento de Sidebar
+        let sidebarOpen = true;
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const sidebarTexts = document.querySelectorAll('.sidebar-text');
+            
+            sidebarOpen = !sidebarOpen;
+            
+            if (sidebarOpen) {
+                sidebar.classList.remove('w-20');
+                sidebar.classList.add('w-64');
+                setTimeout(() => {
+                    sidebarTexts.forEach(t => t.classList.remove('hidden'));
+                }, 150);
+            } else {
+                sidebarTexts.forEach(t => t.classList.add('hidden'));
+                sidebar.classList.remove('w-64');
+                sidebar.classList.add('w-20');
+            }
+        }
+
+        // Navegação entre Tabs
+        function switchTab(tabId) {
+            // Esconder todas as views
+            document.querySelectorAll('.tab-view').forEach(view => view.classList.add('hidden'));
+            
+            // Mostrar view selecionada
+            document.getElementById(`view-${tabId}`).classList.remove('hidden');
+
+            // Atualizar estilo dos botões na sidebar
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                if (btn.getAttribute('data-tab') === tabId) {
+                    btn.classList.add('bg-white/20', 'text-white', 'font-semibold');
+                    btn.classList.remove('text-white/70');
+                } else {
+                    btn.classList.remove('bg-white/20', 'text-white', 'font-semibold');
+                    btn.classList.add('text-white/70');
+                }
+            });
+
+            // No mobile, fecha a sidebar ao trocar de aba
+            if (window.innerWidth < 1024 && sidebarOpen) {
+                toggleSidebar();
+            }
+        }
+
+        // Feedback de Sucesso
+        function showSuccess() {
+            const toast = document.getElementById('toast');
+            toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                switchTab('Dashboard');
+            }, 3000);
+        }
+
+        // Atualizar data atual
+        const options = { day: 'numeric', month: 'long', year: 'numeric' };
+        document.getElementById('current-date').textContent = new Date().toLocaleDateString('pt-BR', options);
+    </script>
+</body>
+</html>
